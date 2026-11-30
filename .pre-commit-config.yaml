@@ -22,12 +22,12 @@ repos:
       - id: python-check-mock-methods
       - id: python-check-blanket-type-ignore
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.39.0
+    rev: 0.40.0
     hooks:
       - id: check-github-workflows
       - id: check-dependabot
   - repo: https://github.com/pycqa/isort
-    rev: 10.0.0b2
+    rev: 10.0.0b3
     hooks:
       - id: isort
   - repo: https://github.com/PyCQA/autoflake
