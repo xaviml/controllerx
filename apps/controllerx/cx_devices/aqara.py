@@ -210,9 +210,18 @@ class WXKG11LMSensorSwitchLightController(LightController):
         }
 
     def get_zha_action(self, data: EventData) -> str:
-        # Only 0x8000 reports the number of clicks. The device also reports
-        # on_off (attribute 0) with `True`, which would match 1 (`True == 1`).
-        if data["args"].get("attribute_id") != 0x8000:
+        args = data["args"]
+        attribute_id = args.get("attribute_id")
+        if attribute_id == 0:
+            # Some switches report a single click as on_off; others also report
+            # it during multi-clicks. Keep this opt-in to avoid duplicate actions.
+            if (
+                self.integration.kwargs.get("single_press_on_off")
+                and args["value"] == 1
+            ):
+                return "single"
+            return ""
+        if attribute_id != 0x8000:
             return ""
         mapping = {
             1: "single",
@@ -220,7 +229,7 @@ class WXKG11LMSensorSwitchLightController(LightController):
             3: "triple",
             4: "quadruple",
         }
-        clicks = data["args"]["value"]
+        clicks = args["value"]
         return mapping.get(clicks, "")
 
 
