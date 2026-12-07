@@ -1,6 +1,7 @@
 import pytest
 from cx_core import MediaPlayerController
 from cx_core.integration import EventData
+from cx_core.integration.zha import ZHAIntegration
 from cx_devices.aqara import (
     MFKZQ01LMLightController,
     WXCJKG13LMMediaPlayerController,
@@ -86,8 +87,31 @@ def test_zha_action_WXKG11LMSensorSwitchLightController(
     data: EventData, expected_action: str
 ) -> None:
     sut = WXKG11LMSensorSwitchLightController(**{})
+    sut.integration = ZHAIntegration(sut, {})
     action = sut.get_zha_action(data)
     assert action == expected_action
+
+
+@pytest.mark.parametrize(
+    "attribute_id, value, expected_action",
+    [
+        (0, True, "single"),
+        (0, 1, "single"),
+        (0, False, ""),
+        (32768, 2, "double"),
+        (32768, 3, "triple"),
+    ],
+)
+def test_wxkg11lm_zha_single_press_on_off(
+    attribute_id: int, value: int, expected_action: str
+) -> None:
+    sut = WXKG11LMSensorSwitchLightController(**{})
+    sut.integration = ZHAIntegration(sut, {"single_press_on_off": True})
+    data = {
+        "command": "attribute_updated",
+        "args": {"attribute_id": attribute_id, "value": value},
+    }
+    assert sut.get_zha_action(data) == expected_action
 
 
 def test_type_WXCJKG13LMMediaPlayerController() -> None:
